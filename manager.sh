@@ -136,7 +136,7 @@ app-usage-tracker — manager.sh
   start          启动 WPF 应用（可追加 dotnet run 参数）
   test           运行单元测试（可追加 dotnet test 参数）
   icon           重新生成应用图标（Assets/app.ico + app.png）
-  package        打包 dev 调试 zip 与 release 免安装目录/zip 到 dist/（可追加发布参数）
+  package        打包 dev 调试 zip、release 免安装目录/zip、per-user setup 与 SHA256SUMS 到 dist/（可追加发布参数）
   pack           package 的兼容别名
   release        按 release <版本> 升级 csproj 版本号并打包（本地，不含 git/CHANGELOG）
   clean          清理构建、发布和运行时产物

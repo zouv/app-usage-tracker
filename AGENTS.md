@@ -109,6 +109,8 @@ sh manager.sh start
 
 发布验证使用 `sh manager.sh package`。新版本发布流程：判定版本号、预检、整理 CHANGELOG，调用 `sh manager.sh release <version>` 升级版本并打包，复核后再按用户要求提交、打 tag、推送和创建 GitHub Release。
 
+发布资产：GitHub Release 上传 `dist/release` 的正式 zip、per-user `setup.exe`（Inno Setup 6）与 `SHA256SUMS.txt`；`dist/dev` 的 debug zip 仅本地排障，不上传；`SHA256SUMS.txt` 只列上传资产。
+
 ## 5. 随开发维护 HANDOFF / ROADMAP / CHANGELOG
 
 ### 5.0 信息去向

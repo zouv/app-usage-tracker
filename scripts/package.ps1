@@ -36,6 +36,7 @@ $devLogs = Join-Path $devUnpack 'logs'
 $devZip = Join-Path $devDir "${AppName}_${version}_x64-unpack-debug.zip"
 $relUnpack = Join-Path $releaseDir 'unpack'
 $relZip = Join-Path $releaseDir "${AppName}_${version}_x64-unpack.zip"
+$relSetup = Join-Path $releaseDir "${AppName}_${version}_x64-setup.exe"
 
 # A running instance can lock dist files. Never close it silently: list the
 # processes, ask first, and only continue after an explicit Y.
@@ -206,10 +207,23 @@ function New-Zip([string]$Source, [string]$ZipPath, [string]$Prefix) {
     }
 }
 
+function Find-Iscc {
+    $candidates = @()
+    if ($env:LOCALAPPDATA) { $candidates += (Join-Path $env:LOCALAPPDATA 'Programs\Inno Setup 6\ISCC.exe') }
+    if (${env:ProgramFiles(x86)}) { $candidates += (Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe') }
+    if ($env:ProgramFiles) { $candidates += (Join-Path $env:ProgramFiles 'Inno Setup 6\ISCC.exe') }
+    $found = $candidates | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+    if ($found) { return $found }
+    $command = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+    if ($command) { return $command.Source }
+    throw '找不到 Inno Setup 6 的 ISCC.exe。请先安装：winget install JRSoftware.InnoSetup'
+}
+
 Write-Host "Package | Version = $version"
 Write-Host "  dev zip : $devZip"
 Write-Host "  unpack  : $relUnpack"
 Write-Host "  zip     : $relZip"
+Write-Host "  setup   : $relSetup"
 
 # Serialize builds/publication. Keep the common lock file (unlinking would race waiters).
 New-Item -ItemType Directory -Force -Path $stagingRoot | Out-Null
@@ -218,7 +232,7 @@ try {
     New-Item -ItemType Directory -Force -Path $devLogs, $relUnpack, $devDir, $releaseDir | Out-Null
 
     # 1) dev: Debug build with build log and build metadata for troubleshooting.
-    Write-Step '[1/4] Debug build...'
+    Write-Step '[1/5] Debug build...'
     Invoke-Build 'Debug' (Join-Path $devLogs 'dev-build.log')
     $devSource = Join-Path $Root "src/AppUsageTracker/bin/Debug/$tfm"
     Copy-DevFiles $devSource $devUnpack
@@ -237,7 +251,7 @@ try {
     Write-BuildInfo (Join-Path $devUnpack 'build-info.txt')
 
     # 2) release: self-contained single-file publish, runnable in place.
-    Write-Step '[2/4] Release publish...'
+    Write-Step '[2/5] Release publish...'
     Invoke-ReleasePublish $relUnpack (Join-Path $devLogs 'release-publish.log')
     Test-ReleaseOutput $relUnpack
     Copy-ReleaseDocs $relUnpack
@@ -247,22 +261,43 @@ try {
         "$AppName $version (x64)"
         "========================="
         ""
-        "Portable release: double-click $AppName.exe. No installer or admin rights needed."
+        "Portable release: double-click $AppName.exe. No admin rights needed."
+        "A per-user installer (${AppName}_<version>_x64-setup.exe) is also provided."
         "Requires Windows 10/11 x64. The .NET 8 runtime is bundled in the executable."
         ""
         "See README.md for usage. User data: %AppData%\AppUsageTracker"
     ) | Set-Content -LiteralPath (Join-Path $relUnpack 'README.txt') -Encoding UTF8
 
-    # 3) Zip: dev keeps its folder root; release entries sit directly at zip root.
-    Write-Step '[3/4] Creating dev zip...'
+    # 3) Installer: per-user setup.exe built from the runnable unpack directory.
+    Write-Step '[3/5] Creating installer...'
+    $iscc = Find-Iscc
+    & $iscc "/DMyVersion=$version" "/DSourceDir=$relUnpack" "/DOutputDir=$releaseDir" (Join-Path $Root 'installer\AppUsageTracker.iss') 2>&1 | Out-File -LiteralPath (Join-Path $devLogs 'installer.log') -Encoding utf8
+    if ($LASTEXITCODE -ne 0) {
+        Get-Content -LiteralPath (Join-Path $devLogs 'installer.log') -Tail 40
+        throw "Inno Setup failed. Log: $(Join-Path $devLogs 'installer.log')"
+    }
+    if (-not (Test-Path -LiteralPath $relSetup)) { throw "Missing installer output: $relSetup" }
+    $setupVersion = (Get-Item -LiteralPath $relSetup).VersionInfo.FileVersion
+    if ([string]::IsNullOrEmpty($setupVersion) -or -not $setupVersion.StartsWith($version)) {
+        throw "Installer version mismatch: $relSetup ($setupVersion != $version)"
+    }
+
+    # 4) Zip: dev keeps its folder root; release entries sit directly at zip root.
+    Write-Step '[4/5] Creating dev zip...'
     New-Zip $devUnpack $devZip "${AppName}_${version}_x64-unpack-debug"
 
-    # 4) Release zip and cleanup. Staging is removed only after both zips succeed;
+    # 5) Release zip and checksums. Staging is removed only after both zips succeed;
     #    dist\release\unpack is the official runnable output and stays.
-    Write-Step '[4/4] Creating release zip...'
+    Write-Step '[5/5] Creating release zip and checksums...'
     New-Zip $relUnpack $relZip ''
     Test-PackageZip $devUnpack $devZip "${AppName}_${version}_x64-unpack-debug"
     Test-PackageZip $relUnpack $relZip ''
+    $releaseHash = (Get-FileHash -LiteralPath $relZip -Algorithm SHA256).Hash.ToLowerInvariant()
+    $setupHash = (Get-FileHash -LiteralPath $relSetup -Algorithm SHA256).Hash.ToLowerInvariant()
+    @(
+        "$releaseHash  $(Split-Path -Leaf $relZip)"
+        "$setupHash  $(Split-Path -Leaf $relSetup)"
+    ) | Set-Content -LiteralPath (Join-Path $releaseDir 'SHA256SUMS.txt') -Encoding ASCII
     New-Item -ItemType Directory -Force -Path $DistDir | Out-Null
     Publish-PackageSet $Root $stagingDir $DistDir
     $cleanupPath = Assert-PackagePath $stagingDir $Root
@@ -288,6 +323,7 @@ try {
     Write-Host "  dev    : $(Join-Path $finalDevDir (Split-Path -Leaf $devZip))"
     Write-Host "  unpack : $(Join-Path $finalReleaseDir 'unpack')"
     Write-Host "  zip    : $(Join-Path $finalReleaseDir (Split-Path -Leaf $relZip))"
+    Write-Host "  setup  : $(Join-Path $finalReleaseDir (Split-Path -Leaf $relSetup))"
 } finally {
     $packageLock.Dispose()
 }

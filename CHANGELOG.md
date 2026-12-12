@@ -2,6 +2,16 @@
 
 本项目遵循 Keep a Changelog 和语义化版本。
 
+## [未发布]
+
+### 新增
+
+- 新增 `AppUsageTracker_<版本>_x64-setup.exe` 安装包（Inno Setup 6）：per-user 安装到 `%LOCALAPPDATA%\Programs\AppUsageTracker`，无需管理员权限，提供开始菜单 / 可选桌面快捷方式与卸载入口；卸载保留 `%AppData%\AppUsageTracker` 用户数据。
+
+### 变更
+
+- GitHub Release 改为提供安装版 setup 与免安装 unpack zip 两种形态，并附带只列上传资产的 `SHA256SUMS.txt`；Debug zip 仍仅本地排障，不上传。
+
 ## [1.4.1] - 2026-11-16
 
 ### 修复
