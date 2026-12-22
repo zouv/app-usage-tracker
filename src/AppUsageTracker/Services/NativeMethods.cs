@@ -15,6 +15,8 @@ internal static class NativeMethods
     internal const uint ModWin = 0x0008;
     internal const uint ModNoRepeat = 0x4000;
     internal const int WmHotkey = 0x0312;
+    internal const uint SwpNoZOrder = 0x0004;
+    internal const uint SwpNoActivate = 0x0010;
 
     internal delegate void WinEventDelegate(
         nint hook,
@@ -95,4 +97,15 @@ internal static class NativeMethods
     [DllImport("user32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     internal static extern bool LockWorkStation();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool SetWindowPos(
+        nint window,
+        nint insertAfter,
+        int x,
+        int y,
+        int width,
+        int height,
+        uint flags);
 }

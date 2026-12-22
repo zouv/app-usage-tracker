@@ -5,10 +5,11 @@
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         Topmost="True" ShowInTaskbar="False" ShowActivated="False"
         ResizeMode="NoResize" SizeToContent="WidthAndHeight">
-    <!-- 桌面置顶倒计时面板：整体可拖拽，宽度绑定设置，位置拖拽后持久化。
-         宽度绑定放在根 Border 上：Window 级 Width 绑定会被 SizeToContent 的内容测量覆盖。
+    <!-- 桌面置顶倒计时面板：整体可拖拽，宽度/高度绑定设置，位置拖拽后持久化。
+         宽高绑定放在根 Border 上：Window 级 Width/Height 绑定会被 SizeToContent 的内容测量覆盖。
          文字与底板透明度分层：底板 Border 与文字 StackPanel 各自 Opacity，互不影响。 -->
     <Border Width="{Binding PanelWidth}"
+            Height="{Binding PanelHeight}"
             CornerRadius="{StaticResource Radius.Medium}"
             Background="Transparent"
             Padding="{Binding PanelPadding}" Cursor="SizeAll">
@@ -17,7 +18,7 @@
                     Background="{DynamicResource Brush.Surface}"
                     BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
                     Opacity="{Binding PanelBaseOpacityFraction}" />
-            <StackPanel Opacity="{Binding PanelTextOpacityFraction}">
+            <StackPanel Opacity="{Binding PanelTextOpacityFraction}" VerticalAlignment="Center">
                 <!-- 数字禁止换行：字号由 VM 按实测文本宽度反推，换行只会造成排版变形 -->
                 <TextBlock Text="{Binding RemainingText}" HorizontalAlignment="Center"
                            FontSize="{Binding PanelFontSize}" FontWeight="SemiBold"

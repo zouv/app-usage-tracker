@@ -253,21 +253,38 @@
     <String Key="Loc.Settings.Timer.Stop">Stop</String>
     <String Key="Loc.Settings.Timer.ShowPanel">Show topmost countdown panel on desktop (draggable)</String>
     <String Key="Loc.Settings.Timer.PanelWidth">Panel width (60–480)</String>
+    <String Key="Loc.Settings.Timer.PanelHeight">Panel height (40–400)</String>
+    <String Key="Loc.Settings.Timer.PanelTextSize">Text size (12–96)</String>
     <String Key="Loc.Settings.Timer.Pixel">px</String>
     <String Key="Loc.Settings.Timer.TextOpacity">Text opacity (20–100)</String>
     <String Key="Loc.Settings.Timer.BaseOpacity">Background opacity (0–100)</String>
     <String Key="Loc.Settings.Timer.OverlayOpacity">Overlay background opacity (10–100)</String>
+    <String Key="Loc.Settings.Timer.OverlayScreen">Overlay display</String>
+    <String Key="Loc.Settings.Timer.OverlayFontSize">Overlay text size (12–96)</String>
     <String Key="Loc.Settings.Timer.Percent">%</String>
     <String Key="Loc.Settings.Timer.EndAction">Action when finished</String>
-    <String Key="Loc.Settings.Timer.Hint">Drag the panel to move it; its position is remembered. Press Esc to close the fullscreen overlay.</String>
+    <String Key="Loc.Settings.Timer.Tip.Duration">Total countdown duration: hours 0–99, minutes 0–59, seconds 0–59, at least 1 second in total. The current inputs take effect when you click Start countdown.</String>
+    <String Key="Loc.Settings.Timer.Tip.ShowPanel">When enabled, a draggable topmost panel appears on the desktop while the countdown is active. It stays visible when paused and hides after stop. When disabled, remaining time is shown only on the Timer page.</String>
+    <String Key="Loc.Settings.Timer.Tip.PanelWidth">Width of the desktop countdown panel (60–480 px). Text shrinks automatically if it would overflow, so it never wraps or deforms.</String>
+    <String Key="Loc.Settings.Timer.Tip.PanelHeight">Height of the desktop countdown panel (40–400 px); text is centered vertically.</String>
+    <String Key="Loc.Settings.Timer.Tip.PanelTextSize">Font size of the countdown digits on the panel (12–96 px); the status text scales proportionally, and text shrinks automatically on narrow panels.</String>
+    <String Key="Loc.Settings.Timer.Tip.TextOpacity">Opacity of the digits and status text on the panel (20–100%). Lower values make text fainter; 100% is fully opaque.</String>
+    <String Key="Loc.Settings.Timer.Tip.BaseOpacity">Opacity of the panel background (0–100%). At 0% only floating text remains; 100% is fully opaque.</String>
+    <String Key="Loc.Settings.Timer.Tip.EndAction">Action performed automatically when the countdown finishes naturally: lock the system, or show a fullscreen overlay. Clicking Stop manually does not trigger it.</String>
+    <String Key="Loc.Settings.Timer.Tip.OverlayOpacity">Opacity of the fullscreen overlay background (10–100%). Lower values reveal more of the desktop behind it; overlay text always stays opaque.</String>
+    <String Key="Loc.Settings.Timer.Tip.OverlayScreen">Which display shows the fullscreen overlay: All displays covers every monitor at once; if the chosen display is disconnected it falls back to the primary display.</String>
+    <String Key="Loc.Settings.Timer.Tip.OverlayFontSize">Font size of the message shown on the fullscreen overlay (12–96). The dismiss hint below scales proportionally.</String>
     <String Key="Loc.Settings.Range.TimerHours">0–99</String>
     <String Key="Loc.Settings.Range.TimerMinutes">0–59</String>
     <String Key="Loc.Settings.Range.TimerSeconds">0–59</String>
     <String Key="Loc.Settings.Range.TimerTotal">at least 1 second total</String>
     <String Key="Loc.Settings.Range.TimerPanelWidth">60–480 px</String>
+    <String Key="Loc.Settings.Range.TimerPanelHeight">40–400 px</String>
+    <String Key="Loc.Settings.Range.TimerPanelTextSize">12–96 px</String>
     <String Key="Loc.Settings.Range.TimerTextOpacity">20–100%</String>
     <String Key="Loc.Settings.Range.TimerBaseOpacity">0–100%</String>
     <String Key="Loc.Settings.Range.TimerOverlayOpacity">10–100%</String>
+    <String Key="Loc.Settings.Range.TimerOverlayFontSize">12–96</String>
 
     <!-- Desktop countdown -->
     <String Key="Loc.Timer.Title">Timer</String>
@@ -282,6 +299,16 @@
     <String Key="Loc.Timer.PanelStatusPaused">Paused</String>
     <String Key="Loc.Timer.OverlayTitle">Time's up — take a break</String>
     <String Key="Loc.Timer.OverlayHint">Press Esc to close</String>
+    <String Key="Loc.Timer.Section.Countdown">Countdown</String>
+    <String Key="Loc.Timer.Section.Panel">Desktop countdown panel</String>
+    <String Key="Loc.Timer.Section.EndAction">Action when finished</String>
+    <String Key="Loc.Timer.Section.Overlay">Fullscreen overlay</String>
+    <String Key="Loc.Timer.Hint.Panel">Drag the panel to move it; its position is remembered.</String>
+    <String Key="Loc.Timer.Hint.Overlay">Press Esc to close the fullscreen overlay.</String>
+    <String Key="Loc.Timer.Screen.All">All displays</String>
+    <String Key="Loc.Timer.Screen.Primary">Primary display</String>
+    <String Key="Loc.Timer.Screen.Numbered">Display {0}</String>
+    <String Key="Loc.Timer.Screen.Label">{0} ({1}×{2})</String>
 
     <!-- System tray -->
     <String Key="Loc.Tray.Tooltip">App Usage Tracker</String>

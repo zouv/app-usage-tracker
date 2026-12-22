@@ -79,6 +79,39 @@ public sealed class TimerViewModelTests
     }
 
     [Fact]
+    public void PanelHeightAndTextSizePersistAndScaleStatus()
+    {
+        var vm = Create(out var runtime);
+        vm.PanelWidth = 480;
+
+        vm.PanelHeight = 140;
+        vm.PanelTextSize = 40;
+
+        Assert.Equal(140, runtime.Settings.TimerPanelHeight);
+        Assert.Equal(40, runtime.Settings.TimerPanelFontSize);
+        Assert.Equal(40, vm.PanelFontSize);
+        Assert.Equal(17, vm.PanelStatusFontSize);
+        Assert.Empty(vm.ValidationMessage);
+    }
+
+    [Fact]
+    public void PanelHeightAndTextSizeAreRangeChecked()
+    {
+        var vm = Create(out var runtime);
+
+        vm.PanelHeight = 20;
+        Assert.NotEmpty(vm.ValidationMessage);
+        Assert.Equal(80, runtime.Settings.TimerPanelHeight);
+
+        vm.PanelHeight = 120;
+        Assert.Equal(120, runtime.Settings.TimerPanelHeight);
+
+        vm.PanelTextSize = 8;
+        Assert.NotEmpty(vm.ValidationMessage);
+        Assert.Equal(32, runtime.Settings.TimerPanelFontSize);
+    }
+
+    [Fact]
     public void OpacitySplitPersistsSeparately()
     {
         var vm = Create(out var runtime);
@@ -139,6 +172,62 @@ public sealed class TimerViewModelTests
         Assert.Equal(1, vm.DurationHours);
         Assert.Equal(51, vm.DurationMinutes);
         Assert.Equal(0, vm.DurationSeconds);
+    }
+
+    [Fact]
+    public void ScreenOptionsSelectPrimaryByDefaultAndPersistSelection()
+    {
+        var runtime = CreateRuntime();
+        var screens = new FakeScreenProvider(
+            new ScreenInfo(@"\.\DISPLAY1", true, 0, 0, 1920, 1080),
+            new ScreenInfo(@"\.\DISPLAY2", false, 1920, 0, 2560, 1440));
+        var vm = new TimerViewModel(runtime, new CountdownTimerService(), screens);
+
+        Assert.Equal(3, vm.ScreenOptions.Count);
+        Assert.Equal(ScreenProvider.AllScreensDeviceName, vm.ScreenOptions[0].Value);
+        Assert.Equal(@"\.\DISPLAY1", vm.OverlayScreen);
+        Assert.Contains("主屏幕", vm.ScreenOptions[1].Label as string);
+
+        vm.OverlayScreen = @"\.\DISPLAY2";
+
+        Assert.Equal(@"\.\DISPLAY2", runtime.Settings.TimerOverlayScreen);
+        Assert.Equal(@"\.\DISPLAY2", vm.ResolveOverlayScreens().Single().DeviceName);
+
+        vm.OverlayScreen = ScreenProvider.AllScreensDeviceName;
+
+        Assert.Equal(ScreenProvider.AllScreensDeviceName, runtime.Settings.TimerOverlayScreen);
+        Assert.Equal(2, vm.ResolveOverlayScreens().Count);
+    }
+
+    [Fact]
+    public void MissingSavedScreenFallsBackToPrimary()
+    {
+        var runtime = CreateRuntime();
+        runtime.Settings.TimerOverlayScreen = @"\.\DISPLAY9";
+        var screens = new FakeScreenProvider(
+            new ScreenInfo(@"\.\DISPLAY2", false, 1920, 0, 2560, 1440),
+            new ScreenInfo(@"\.\DISPLAY1", true, 0, 0, 1920, 1080));
+
+        var vm = new TimerViewModel(runtime, new CountdownTimerService(), screens);
+
+        Assert.Equal(@"\.\DISPLAY1", vm.OverlayScreen);
+        Assert.Equal(@"\.\DISPLAY1", vm.ResolveOverlayScreens().Single().DeviceName);
+    }
+
+    [Fact]
+    public void OverlayFontSizePersistsScalesHintAndIsRangeChecked()
+    {
+        var vm = Create(out var runtime);
+
+        vm.OverlayFontSize = 44;
+        Assert.Equal(44, runtime.Settings.TimerOverlayFontSize);
+        Assert.Equal(44, vm.OverlayTitleFontSize);
+        Assert.Equal(28, vm.OverlayHintFontSize);
+        Assert.Empty(vm.ValidationMessage);
+
+        vm.OverlayFontSize = 8;
+        Assert.NotEmpty(vm.ValidationMessage);
+        Assert.Equal(44, runtime.Settings.TimerOverlayFontSize);
     }
 
     private static TimerViewModel Create(out AppRuntime runtime)

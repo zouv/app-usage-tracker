@@ -253,21 +253,38 @@
     <String Key="Loc.Settings.Timer.Stop">停止</String>
     <String Key="Loc.Settings.Timer.ShowPanel">在桌面置顶显示倒计时面板（可拖拽）</String>
     <String Key="Loc.Settings.Timer.PanelWidth">面板宽度（60–480）</String>
+    <String Key="Loc.Settings.Timer.PanelHeight">面板高度（40–400）</String>
+    <String Key="Loc.Settings.Timer.PanelTextSize">文字大小（12–96）</String>
     <String Key="Loc.Settings.Timer.Pixel">像素</String>
     <String Key="Loc.Settings.Timer.TextOpacity">文字不透明度（20–100）</String>
     <String Key="Loc.Settings.Timer.BaseOpacity">底板不透明度（0–100）</String>
     <String Key="Loc.Settings.Timer.OverlayOpacity">桌布底板不透明度（10–100）</String>
+    <String Key="Loc.Settings.Timer.OverlayScreen">桌布显示屏幕</String>
+    <String Key="Loc.Settings.Timer.OverlayFontSize">桌布文字字号（12–96）</String>
     <String Key="Loc.Settings.Timer.Percent">%</String>
     <String Key="Loc.Settings.Timer.EndAction">结束后操作</String>
-    <String Key="Loc.Settings.Timer.Hint">面板可拖拽移动并记住位置；全屏桌布按 Esc 关闭。</String>
+    <String Key="Loc.Settings.Timer.Tip.Duration">设置本次倒计时的总时长：时 0–99、分 0–59、秒 0–59，合计至少 1 秒；点击「开始倒计时」时按当前输入生效。</String>
+    <String Key="Loc.Settings.Timer.Tip.ShowPanel">开启后，倒计时运行期间会在桌面置顶显示可拖拽的小面板；暂停时保留，停止后隐藏。关闭则只在定时器页面查看剩余时间。</String>
+    <String Key="Loc.Settings.Timer.Tip.PanelWidth">桌面倒计时面板的宽度（60–480 像素）。数字过宽时会自动缩小字号，避免折行变形。</String>
+    <String Key="Loc.Settings.Timer.Tip.PanelHeight">桌面倒计时面板的高度（40–400 像素）；文字在面板内垂直居中。</String>
+    <String Key="Loc.Settings.Timer.Tip.PanelTextSize">面板上倒计时数字的字号（12–96 像素）；状态文字按比例缩放，面板过窄时字号会自动缩小以免折行。</String>
+    <String Key="Loc.Settings.Timer.Tip.TextOpacity">面板上数字与状态文字的透明度（20–100%）。数值越低文字越淡，100% 为完全不透明。</String>
+    <String Key="Loc.Settings.Timer.Tip.BaseOpacity">面板底板的透明度（0–100%）。0% 时只显示悬浮文字，100% 为完全不透明底板。</String>
+    <String Key="Loc.Settings.Timer.Tip.EndAction">倒计时自然结束后自动执行的动作：系统锁屏，或显示全屏桌布。手动点击「停止」不会触发。</String>
+    <String Key="Loc.Settings.Timer.Tip.OverlayOpacity">全屏桌布底板的透明度（10–100%）。数值越低越能透出后方桌面内容；桌布文字始终保持不透明。</String>
+    <String Key="Loc.Settings.Timer.Tip.OverlayScreen">全屏桌布显示在哪个屏幕：选「全部屏幕」会同时覆盖所有显示器；所选屏幕断开时自动回退到主屏幕。</String>
+    <String Key="Loc.Settings.Timer.Tip.OverlayFontSize">全屏桌布上提示文字的字号（12–96）；下方的关闭提示会按比例同步缩放。</String>
     <String Key="Loc.Settings.Range.TimerHours">0–99</String>
     <String Key="Loc.Settings.Range.TimerMinutes">0–59</String>
     <String Key="Loc.Settings.Range.TimerSeconds">0–59</String>
     <String Key="Loc.Settings.Range.TimerTotal">合计至少 1 秒</String>
     <String Key="Loc.Settings.Range.TimerPanelWidth">60–480 像素</String>
+    <String Key="Loc.Settings.Range.TimerPanelHeight">40–400 像素</String>
+    <String Key="Loc.Settings.Range.TimerPanelTextSize">12–96 像素</String>
     <String Key="Loc.Settings.Range.TimerTextOpacity">20–100%</String>
     <String Key="Loc.Settings.Range.TimerBaseOpacity">0–100%</String>
     <String Key="Loc.Settings.Range.TimerOverlayOpacity">10–100%</String>
+    <String Key="Loc.Settings.Range.TimerOverlayFontSize">12–96</String>
 
     <!-- 桌面倒计时 -->
     <String Key="Loc.Timer.Title">定时器</String>
@@ -282,6 +299,16 @@
     <String Key="Loc.Timer.PanelStatusPaused">已暂停</String>
     <String Key="Loc.Timer.OverlayTitle">倒计时结束，休息一下</String>
     <String Key="Loc.Timer.OverlayHint">按 Esc 关闭</String>
+    <String Key="Loc.Timer.Section.Countdown">倒计时</String>
+    <String Key="Loc.Timer.Section.Panel">桌面倒计时面板</String>
+    <String Key="Loc.Timer.Section.EndAction">结束后操作</String>
+    <String Key="Loc.Timer.Section.Overlay">全屏桌布</String>
+    <String Key="Loc.Timer.Hint.Panel">面板可拖拽移动并记住位置。</String>
+    <String Key="Loc.Timer.Hint.Overlay">全屏桌布按 Esc 关闭。</String>
+    <String Key="Loc.Timer.Screen.All">全部屏幕</String>
+    <String Key="Loc.Timer.Screen.Primary">主屏幕</String>
+    <String Key="Loc.Timer.Screen.Numbered">屏幕 {0}</String>
+    <String Key="Loc.Timer.Screen.Label">{0}（{1}×{2}）</String>
 
     <!-- 系统托盘 -->
     <String Key="Loc.Tray.Tooltip">软件使用时长统计</String>

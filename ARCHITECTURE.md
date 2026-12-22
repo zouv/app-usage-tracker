@@ -50,7 +50,7 @@ AppRuntime（共享单例）
 | 数据持久化 | `Services/JsonAppDataStore*`、`Models/` | XAML 页面 |
 | 统计查询 | `Services/StatisticsService*`、统计模型和测试 | Win32 封装 |
 | 软件管理 | `Views/AppsView*`、`ViewModels/AppsViewModel*`、`TrackedApp*` | 时间线编辑 |
-| 桌面倒计时定时器 | `Services/CountdownTimerService.cs`、`ViewModels/TimerViewModel.cs`、`Views/TimerView.*`、`Views/CountdownPanelWindow.*`、`Views/TimerOverlayWindow.*` | 统计聚合 |
+| 桌面倒计时定时器 | `Services/CountdownTimerService.cs`、`Services/ScreenProvider.cs`、`ViewModels/TimerViewModel.cs`、`Views/TimerView.*`、`Views/CountdownPanelWindow.*`、`Views/TimerOverlayWindow.*` | 统计聚合 |
 | 构建发布 | `manager.sh`、根目录 `*.bat`、`scripts/*.ps1`、`*.csproj` | 业务服务 |
 | 产品范围 | `docs/design/software-usage-duration-design.md` | 生成目录 |
 
@@ -77,10 +77,11 @@ AppRuntime（共享单例）
 | `src/AppUsageTracker/Services/AppIconProvider.cs` | 已有 | 软件图标解析与缓存 |
 | `src/AppUsageTracker/Services/GlobalHotkeyService.cs` | 已有 | 全局快捷键注册到主窗口句柄并分发 WM_HOTKEY，托盘隐藏后仍可响应 |
 | `src/AppUsageTracker/Services/CountdownTimerService.cs` | 已有 | 倒计时定时器：单调时间源算剩余、System.Timers.Timer 刷新，开始/暂停/继续/停止/结束事件 |
-| `src/AppUsageTracker/ViewModels/TimerViewModel.cs` | 已有 | 定时器独立页状态与命令；桌面面板显隐、拖拽位置持久化 |
-| `src/AppUsageTracker/Views/TimerView.xaml` | 已有 | 定时器独立导航页：剩余时间/状态、时长、开始/暂停/停止、面板与结束动作设置 |
-| `src/AppUsageTracker/Views/CountdownPanelWindow.xaml` | 已有 | 桌面置顶可拖拽倒计时面板，宽度/文字与底板分层不透明度/自适应字号绑定设置 |
-| `src/AppUsageTracker/Views/TimerOverlayWindow.xaml` | 已有 | 倒计时结束的全屏置顶桌布，底板不透明度可配、文字不透明，Esc 关闭 |
+| `src/AppUsageTracker/Services/ScreenProvider.cs` | 已有 | 显示器枚举（WinForms Screen，设备名+物理像素矩形）、按设备名回退主屏解析、SetWindowPos 物理像素定位窗口 |
+| `src/AppUsageTracker/ViewModels/TimerViewModel.cs` | 已有 | 定时器独立页状态与命令；桌面面板显隐、宽高/文字大小/位置持久化、桌布目标屏幕选项与解析、桌布字号缩放 |
+| `src/AppUsageTracker/Views/TimerView.xaml` | 已有 | 定时器独立导航页：分「倒计时」「桌面倒计时面板」「结束后操作」三张卡片，全部配置项带 ToolTip 说明 |
+| `src/AppUsageTracker/Views/CountdownPanelWindow.xaml` | 已有 | 桌面置顶可拖拽倒计时面板，宽高/文字大小/文字与底板分层不透明度绑定设置 |
+| `src/AppUsageTracker/Views/TimerOverlayWindow.xaml` | 已有 | 倒计时结束的全屏置顶桌布，覆盖指定屏幕（默认主屏，「全部屏幕」每屏一个窗口），底板不透明度与文字字号可配、文字不透明，Esc 关闭 |
 | `src/AppUsageTracker/Models/HotkeyDefinition.cs` | 已有 | 快捷键字符串与「修饰符 + 虚拟键码」的双向转换 |
 | `src/AppUsageTracker/Themes/Theme.xaml` | 已有 | 公共控件样式，颜色一律 DynamicResource |
 | `src/AppUsageTracker/Services/LocalizationService.cs` | 已有 | 界面语言服务，中英文切换、代码取文案 T()、日期格式与枚举显示名 |
@@ -228,20 +229,30 @@ Windows 注销 / 关机（SessionEnding）
  -> Changed → TimerViewModel 回 Dispatcher 刷新剩余时间、运行/暂停状态与面板显隐
  -> Finished → App.OnCountdownFinished 回 UI 线程：
      LockScreen → SystemSessionMonitor.TryLockWorkStation（user32.LockWorkStation 封装）
-     ScreenOverlay → TimerOverlayWindow（主屏全屏、底板不透明度绑定 `OverlayOpacityFraction`、文字保持不透明、Esc 关闭）
+     ScreenOverlay → TimerViewModel.ResolveOverlayScreens 解析目标屏幕列表（"*"=全部屏幕；已保存设备不存在回退主屏）
+                  → App.ShowTimerOverlays 每屏创建一个 TimerOverlayWindow（物理像素矩形覆盖目标屏幕、
+                    底板不透明度绑定 `OverlayOpacityFraction`、字号绑定 `OverlayTitleFontSize`/`OverlayHintFontSize`、
+                    文字保持不透明、Esc 关闭且任一窗口关闭联动关闭其余）
 ```
 
-面板（CountdownPanelWindow）根 Border 绑 `PanelWidth`，内部底板 Border 与文字 StackPanel 分层绑
-`PanelBaseOpacityFraction` / `PanelTextOpacityFraction`（根 Border 背景 Transparent 承载逐层 alpha）；
-剩余时间/状态字号由 `UpdateFontSizes` 自适应：`MeasureRemainingEm` 用 `FormattedText` 按面板数字同款字体
-（`SystemFonts.MessageFontFamily` + SemiBold）实测 100px 字宽换算 em，再按可用宽度反推 `PanelFontSize`（夹 10–32）；
+面板（CountdownPanelWindow）根 Border 绑 `PanelWidth` / `PanelHeight`，内部底板 Border 与文字 StackPanel 分层绑
+`PanelBaseOpacityFraction` / `PanelTextOpacityFraction`（根 Border 背景 Transparent 承载逐层 alpha，文字 StackPanel 垂直居中）；
+剩余时间实际字号 `PanelFontSize` 取「文字大小」设置 `PanelTextSize`（12–96）与按宽度可容纳字号的较小值：
+`MeasureRemainingEm` 用 `FormattedText` 按面板数字同款字体（`SystemFonts.MessageFontFamily` + SemiBold）实测 100px 字宽换算 em，
+可用宽度 = 面板宽度 − 左右内边距，`fit = clamp(可用宽度 / em, 8, 96)`，`PanelFontSize = min(PanelTextSize, fit)`，面板过窄时自动缩小以免折行；
+状态文字字号 `PanelStatusFontSize = clamp(round(PanelFontSize * 0.42), 8, 40)`。
 宽度 <120 时左右内边距由 14 收至 8（`PanelPadding`）。数字 TextBlock 必须 `TextWrapping="NoWrap"`
 （隐式 TextBlock 样式全局 Wrap），状态文字可换行。拖拽结束回写
 `AppSettings.TimerPanelLeft/Top`（nullable double，null 为默认位置）持久化。
 
 设置项修改即时生效并走 `SaveSettingsAsync`：时长为时/分/秒三输入合成 `TotalSeconds`→`TimerDurationSeconds`；
-面板开关/宽度（60–480）/文字不透明度（20–100）/底板不透明度（0–100）/结束动作；
-桌布底板不透明度（10–100）行仅 `IsOverlayAction`（结束动作=全屏桌布）时显示。
+面板开关/宽度（60–480）/高度（40–400）/文字大小（12–96）/文字不透明度（20–100）/底板不透明度（0–100）/结束动作；
+桌布底板不透明度（10–100）、显示屏幕与文字字号（12–96）行仅 `IsOverlayAction`（结束动作=全屏桌布）时显示。
+显示屏幕下拉来自 `IScreenProvider.GetScreens`（`ScreenOptions` 首项为「全部屏幕」保留值 `*`，其余为设备名，空/断开回退主屏），
+选择写入 `AppSettings.TimerOverlayScreen`；显示器列表在构造、切换到桌布动作与语言切换时刷新。
+桌布主提示字号写 `AppSettings.TimerOverlayFontSize`，关闭提示按 14/22 比例缩放。
+页面分三张卡片：倒计时（剩余时间/状态、时长、开始/暂停/停止）、桌面倒计时面板（面板开关/宽/高/文字大小/文字与底板不透明度）、
+结束后操作（动作选择 + 仅桌布动作时展开的全屏桌布子区，子区标题用次要文字色与配置项区分），全部配置项均有 ToolTip 说明，校验提示在页首。
 按钮显隐互斥：空闲只显「开始」，运行中显「暂停/继续」+「停止」（`IsTimerActive`/`IsTimerPaused` 驱动）。
 旧配置一次性迁移见 §7。
 
@@ -355,6 +366,7 @@ Windows 注销 / 关机（SessionEnding）
 - **倒计时结束动作必须回 UI 线程且检查退出态**：`CountdownTimerService.Finished` 来自后台线程，`App.OnCountdownFinished` 用 `Dispatcher.BeginInvoke` 并检查 `_isExiting`，避免退出瞬间弹桌布或锁屏。
 - **倒计时面板位置必须夹取到虚拟屏幕内**：拖拽保存与首次显示都按 `SystemParameters.VirtualScreen*` 夹取，防止分辨率变化后面板跑出屏幕；持久化用 nullable double（null=默认位置），不要把 NaN 写进 JSON。
 - **新增导航页必须三件齐备**：`MainWindow.xaml` 的 NavButton RadioButton（`Command=NavigateCommand` + `CommandParameter`）、`MainViewModel` 的页面属性与 `Navigate` 分支、`App.xaml` 的 VM→View DataTemplate，缺一即白页或导航失效。RadioButton 的 Command 只在 Click 触发（UIA `SelectionItemPattern.Select` 不导航），自动化核对要点其内部 Text 元素；同名文案可能同时出现在页面标题，取最靠左者。
-- **倒计时面板宽度绑定放在根 Border，不要绑 Window.Width**：`SizeToContent` + `WindowStyle=None` + `AllowsTransparency` 组合下 Window 级 Width 绑定会被内容测量覆盖（实测窗口恒为默认宽、改设置不生效）；正确做法是根 Border 绑 `PanelWidth` + `SizeToContent="WidthAndHeight"`。初始位置用设置宽度计算，不要用 `ActualWidth`（Loaded 时 SizeToContent 布局可能尚未完成）。
+- **多屏桌布的坐标必须用物理像素**：显示器矩形来自 WinForms `Screen.Bounds`（物理像素），窗口定位用 `ScreenProvider.ApplyWindowBounds` 封装 `SetWindowPos`（`SWP_NOZORDER | SWP_NOACTIVATE` 保持置顶与不抢 Z 序）；不要用 DIP 的 `Window.Left/Width` 直接跨屏定位（多屏不同 DPI 缩放会偏移/覆盖不全）。目标屏幕以设备名持久化，「全部屏幕」用保留值 `*` 在 `App.ShowTimerOverlays` 为每屏建一个窗口并用字段持有引用，任一窗口关闭（Esc）联动关闭其余；断开后回退主屏；`TimerViewModel` 在解析不到已保存设备时应静默改选主屏，不能触发设置回写。
+- **倒计时面板宽高绑定放在根 Border，不要绑 Window.Width/Height**：`SizeToContent` + `WindowStyle=None` + `AllowsTransparency` 组合下 Window 级宽高绑定会被内容测量覆盖（实测窗口恒为默认宽、改设置不生效）；正确做法是根 Border 绑 `PanelWidth` / `PanelHeight` + `SizeToContent="WidthAndHeight"`。初始位置用设置宽度计算，不要用 `ActualWidth`（Loaded 时 SizeToContent 布局可能尚未完成）。
 - **面板/桌布逐层不透明度必须 `AllowsTransparency="True"` 且根背景 Transparent**：去掉 `Window.Opacity` 改用子层 `Opacity` 实现「文字/底板分离」时，若不开逐像素 alpha，子层 Opacity 会整窗合成失效；根 Border/GridLayout 背景设 Transparent，底板与文字各自一层绑 fraction。
 - **旧配置迁移只能以「旧字段 > 0」判定，不能以「新字段 <= 0」判定**：旧 JSON 不含新字段，`System.Text.Json` 反序列化到新 `AppSettings` 时缺字段会落到**模型初始化器默认值**（如 `TimerDurationSeconds=1500`，非 0），用 `新字段<=0 && 旧字段>0` 会漏迁移、用户旧值被默认值覆盖。正确做法与不透明度迁移一致：`旧字段>0` 即迁移并清零旧字段（新配置旧字段恒 0，不会误迁移）。

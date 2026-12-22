@@ -63,3 +63,11 @@ internal sealed class RecordingSessionEditor : ISessionEditor
         return Task.CompletedTask;
     }
 }
+
+internal sealed class FakeScreenProvider(params ScreenInfo[] screens) : IScreenProvider
+{
+    public IReadOnlyList<ScreenInfo> GetScreens() => screens;
+
+    public IReadOnlyList<ScreenInfo> ResolveOverlayScreens(string? deviceName) =>
+        ScreenProvider.ResolveScreens(screens, deviceName);
+}

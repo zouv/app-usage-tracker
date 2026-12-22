@@ -45,8 +45,14 @@ public sealed class AppSettings
     /// <summary>倒计时运行期间是否在桌面置顶显示可拖拽面板。</summary>
     public bool TimerShowPanel { get; set; } = true;
 
-    /// <summary>倒计时面板宽度（像素），60–480；字号随宽度自适应。</summary>
+    /// <summary>倒计时面板宽度（像素），60–480；数字过宽时会自动缩小字号。</summary>
     public int TimerPanelWidth { get; set; } = 220;
+
+    /// <summary>倒计时面板高度（像素），40–400。</summary>
+    public int TimerPanelHeight { get; set; } = 80;
+
+    /// <summary>倒计时面板数字字号（像素），12–96；面板过窄时自动缩小，状态文字按比例缩放。</summary>
+    public int TimerPanelFontSize { get; set; } = 32;
 
     /// <summary>面板文字不透明度（百分比），20–100。</summary>
     public int TimerPanelTextOpacity { get; set; } = 100;
@@ -59,6 +65,12 @@ public sealed class AppSettings
 
     /// <summary>全屏桌布底板不透明度（百分比），10–100；桌布文字保持不透明。</summary>
     public int TimerOverlayOpacity { get; set; } = 50;
+
+    /// <summary>全屏桌布显示屏幕的设备名（如 \\.\DISPLAY1）；"*" 表示全部屏幕，空或设备不存在时回退主屏。</summary>
+    public string TimerOverlayScreen { get; set; } = string.Empty;
+
+    /// <summary>全屏桌布文字字号（像素），12–96；关闭提示按比例同步缩放。</summary>
+    public int TimerOverlayFontSize { get; set; } = 22;
 
     /// <summary>倒计时结束后自动执行的动作。</summary>
     public TimerEndAction TimerEndAction { get; set; } = TimerEndAction.LockScreen;

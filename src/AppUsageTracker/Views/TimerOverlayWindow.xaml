@@ -17,10 +17,10 @@
         </Border>
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
             <TextBlock Text="{DynamicResource Loc.Timer.OverlayTitle}" Foreground="White"
-                       FontSize="{StaticResource FontSize.PageTitle}" FontWeight="SemiBold"
-                       HorizontalAlignment="Center" />
+                       FontSize="{Binding OverlayTitleFontSize}" FontWeight="SemiBold"
+                       HorizontalAlignment="Center" TextAlignment="Center" />
             <TextBlock Text="{DynamicResource Loc.Timer.OverlayHint}" Foreground="White" Opacity="0.7"
-                       FontSize="{StaticResource FontSize.Subtitle}"
+                       FontSize="{Binding OverlayHintFontSize}"
                        HorizontalAlignment="Center" Margin="0,10,0,0" />
         </StackPanel>
     </Grid>

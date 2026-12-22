@@ -22,6 +22,7 @@ public partial class App : Application
     private CountdownTimerService? _timerService;
     private TimerViewModel? _timerViewModel;
     private MainWindow? _mainWindow;
+    private readonly List<Window> _overlayWindows = [];
     private bool _isExiting;
     private bool _hotkeyCaptureActive;
     private bool _trayHintShown;
@@ -347,13 +348,67 @@ public partial class App : Application
 
             if (_runtime.Settings.TimerEndAction == Models.TimerEndAction.ScreenOverlay)
             {
-                new Views.TimerOverlayWindow { DataContext = _timerViewModel }.Show();
+                var screens = _timerViewModel?.ResolveOverlayScreens() ?? [];
+                if (screens.Count == 0)
+                {
+                    AppLogger.Debug("倒计时结束但未找到可用屏幕，跳过全屏桌布。");
+                    return;
+                }
+
+                ShowTimerOverlays(screens);
             }
             else if (!SystemSessionMonitor.TryLockWorkStation())
             {
                 AppLogger.Debug("倒计时结束调用系统锁屏失败。");
             }
         });
+    }
+
+    /// <summary>
+    /// 每个目标屏幕各显示一个置顶桌布窗口；任意一个按 Esc 关闭时联动关闭其余窗口。
+    /// 用字段持有当前桌布窗口集合，便于统一关闭并避免重复打开残留。
+    /// </summary>
+    private void ShowTimerOverlays(IReadOnlyList<ScreenInfo> screens)
+    {
+        foreach (var existing in _overlayWindows.ToList())
+        {
+            existing.Close();
+        }
+
+        _overlayWindows.Clear();
+        foreach (var screen in screens)
+        {
+            var window = new Views.TimerOverlayWindow(screen) { DataContext = _timerViewModel };
+            window.Closed += (_, _) => _overlayWindows.Remove(window);
+            _overlayWindows.Add(window);
+        }
+
+        var closing = false;
+        foreach (var window in _overlayWindows.ToList())
+        {
+            var current = window;
+            current.Closed += (_, _) =>
+            {
+                if (closing)
+                {
+                    return;
+                }
+
+                closing = true;
+                foreach (var other in _overlayWindows.ToList())
+                {
+                    if (!ReferenceEquals(other, current))
+                    {
+                        other.Close();
+                    }
+                }
+            };
+        }
+
+        foreach (var window in _overlayWindows.ToList())
+        {
+            window.Show();
+        }
     }
 
     /// <summary>Windows 注销/关机前同步等待一次完整收尾，避免只发起异步退出就被系统终止。</summary>
