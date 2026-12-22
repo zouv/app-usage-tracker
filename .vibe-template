@@ -1,6 +1,6 @@
 # 从 vibe-coding-starter 合并公共文档体系；保留现有纯 WPF 业务脚手架。
 type=custom
-base_type=dotnet-native-desktop
+base_type=desktop-dotnet-wpf
 project_name=app-usage-tracker
 template_version=2026-11-10.1
 created=2026-10-31
